@@ -10,9 +10,9 @@ function calc(c,s){const k=c.stones.find(x=>x.id===s.k),p=c.portraits.find(x=>x.
 const D={"stones":[{"id":"gab","n":"Чёрный габбро","iz":"чёрного габбро","p":47850,"ot":true,"r":"товар группы ВК, без размера и состава, поэтому от"},{"id":"kor","n":"Дымовский","iz":"Дымовского гранита","p":0,"r":"коричневый с рыжим зерном"},{"id":"ser","n":"Серый","iz":"серого гранита","p":13700,"ot":true,"chto":"Стела","chego":"стелы","razm":", 80 на 45 на 7 см","r":"стела 80 на 45 на 7 см"},{"id":"kra","n":"Красный","iz":"красного гранита","p":0,"r":"ровный мелкий рисунок"},{"id":"zel","n":"Зелёный","iz":"зелёного камня","p":0,"r":"со светлой жилой"},{"id":"sve","n":"Светлый","iz":"светлого гранита","p":0,"r":"с тёмным зерном"}],"portraits":[{"id":"no","n":"Без портрета","p":0},{"id":"ker","n":"На керамограните","p":4500},{"id":"alu","n":"На алюминии","p":3600},{"id":"stk","n":"Накладка из стекла","p":6500}],"lamp":8500,"vk":"https://vk.me/club224748038","max":"https://max.ru/u/f9LHodD0cOI9i1RNWz3UOEjEpuXim_u_tRA78SvSdqB44Lhf1lwxS7nTZqE","tg":"+79000440766","phone":"+79000440766","phoneText":"+7 900 044-07-66"},$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];document.documentElement.classList.remove('nojs');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,st={k:'gab',p:'no',l:false},plain=t=>t.replace(/\u00a0/g,' ');
 /* картинка меняется, когда новая уже загружена */
-const pics={hi:{s:k=>`img/h-${k}-1600.webp 1600w, img/h-${k}-2560.webp 2560w`,m:k=>`img/hm-${k}-780.webp 780w, img/hm-${k}-1170.webp 1170w`},ci:{s:k=>`img/hm-${k}-780.webp 780w, img/hm-${k}-1170.webp 1170w`}};let ver=0,vybral=()=>{};
-function pic(id,k){const im=$('#'+id),so=im.parentElement.tagName==='PICTURE'?$('source',im.parentElement):null,mob=so&&matchMedia('(max-width:1000px)').matches,set=mob?pics[id].m(k):pics[id].s(k),n=new Image(),v=ver,alt='Памятник из '+D.stones.find(x=>x.id===k).iz+(id==='hi'?', у стены из плитняка':'');
- n.sizes=id==='hi'&&mob?'100vw':im.sizes;n.srcset=set;const put=()=>{if(v!==ver)return;const old=calm?null:im.cloneNode();if(so){so.srcset=pics[id].m(k)}im.srcset=pics[id].s(k);im.src=pics[id].s(k).split(' ')[0];im.alt=alt;
+const pics={hi:{s:k=>`img/h-${k}-1600.webp 1600w, img/h-${k}-2560.webp 2560w`,m:k=>`img/hm-${k}-780.webp 780w, img/hm-${k}-1170.webp 1170w`},ci:{s:k=>`img/pl-${k}-560.webp 560w, img/pl-${k}-770.webp 770w`}};let ver=0,vybral=()=>{};
+function pic(id,k){const im=$('#'+id),so=im.parentElement.tagName==='PICTURE'?$('source',im.parentElement):null,mob=so&&matchMedia('(max-width:1000px)').matches,set=mob?pics[id].m(k):pics[id].s(k),n=new Image(),v=ver,kam=D.stones.find(x=>x.id===k),alt=id==='hi'?'Памятник из '+kam.iz+', у стены из плитняка':(k==='ser'?'Стелы из ':'Плита из ')+kam.iz;
+ n.sizes=id==='hi'&&mob?'100vw':im.sizes;n.srcset=set;const put=()=>{if(v!==ver)return;const old=calm?null:im.cloneNode();if(so){so.srcset=pics[id].m(k)}im.srcset=pics[id].s(k);im.src=pics[id].s(k).split(' ')[0];im.alt=alt;if(id==='ci')$('#cic').textContent=kam.n+(k==='ser'?', готовые стелы':', плита у нас во дворе');
   if(old){old.removeAttribute('id');old.alt='';old.setAttribute('aria-hidden','true');if(mob)old.srcset=n.dataset.b||old.srcset;old.src=cur[id]||old.src;old.removeAttribute('srcset');old.style.zIndex=1;(so?im.parentElement:im).after(old);old.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{old.style.opacity=0}));setTimeout(()=>old.remove(),700)}cur[id]=n.currentSrc};
  (n.decode?n.decode():Promise.resolve()).then(put,put)}
 const cur={};['hi','ci'].forEach(i=>{const e=$('#'+i),f=()=>{cur[i]=e.currentSrc};e.complete?f():e.addEventListener('load',f,{once:true})});
@@ -24,15 +24,17 @@ $$('[role=radiogroup]').forEach(g=>{const b=$$('[role=radio]',g),set=e=>{if(e.da
  g.addEventListener('click',e=>{const t=e.target.closest('[role=radio]');if(t)set(t)});
  g.addEventListener('keydown',e=>{const i=b.indexOf(document.activeElement),d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d||i<0)return;e.preventDefault();const n=b[(i+d+b.length)%b.length];set(n);n.focus()})});
 $('#lamp').addEventListener('change',e=>{st.l=e.target.checked;draw();vybral()});
+/* браузер при возврате на страницу сам ставит старую галочку, а расчёт начинается заново */
+addEventListener('pageshow',()=>{$('#lamp').checked=st.l});
 /* соседние камни подтягиваем заранее, когда страница уже показана */
 addEventListener('load',()=>setTimeout(()=>{if(navigator.connection&&navigator.connection.saveData)return;const mob=matchMedia('(max-width:1000px)').matches;D.stones.slice(1).forEach((s,i)=>setTimeout(()=>{const n=new Image();n.sizes=mob?'100vw':'1700px';n.srcset=mob?pics.hi.m(s.id):pics.hi.s(s.id)},i*350))},1800));
 /* окна */
 const open=d=>{d.showModal();document.documentElement.style.overflow='hidden'};$$('dialog').forEach(d=>{d.addEventListener('close',()=>{document.documentElement.style.overflow=''});d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>open($('#'+b.dataset.open))));$$('.menu nav a').forEach(a=>a.addEventListener('click',()=>$('#menu').close()));
 /* заявка */
-const T={kamen:'Хочу посмотреть камень и получить консультацию.',portret:'Интересует портрет: на алюминии, керамограните или стеклянная накладка.',kompleks:'Интересует мемориальный комплекс.',zima:'Хочу заказать памятник сейчас, а поставить весной.',steklo:'Интересует стекло: памятник, крест или накладка.',metall:'Интересует декор из металла: латунь, бронза, медь или нержавейка.',uhod:'Интересует уход, ограда или плитка на участке.',sibir:'Интересует памятник из сибирского гранита, стела и тумба 140 на 70 см, 39 800 ₽.',far:'Хочу узнать про памятник.'},ask=$('#ask'),f=$('#askf');let kind='far',dop='';
+const T={kamen:'Хочу посмотреть камень и получить консультацию.',portret:'Интересует портрет: на алюминии, керамограните или стеклянная накладка.',kompleks:'Интересует мемориальный комплекс.',zima:'Хочу заказать памятник сейчас, а поставить весной.',steklo:'Интересует стекло: памятник, крест или накладка.',metall:'Интересует декор из металла: латунь, бронза, медь или нержавейка.',uhod:'Интересует уход, ограда или плитка на участке.',sibir:'Интересует памятник из сибирского гранита, стела и тумба 140 на 70 см, 39 800 ₽.',far:'Хочу узнать про памятник.'},ask=$('#ask'),f=$('#askf');let kind='far';
 const text=()=>{const r=calc(D,st),who=f.who.value.trim(),tel=f.tel.value.trim(),a=['Здравствуйте! Пишу с сайта "Каменной Слободы".'];
- if(kind==='calc'){a.push('Считаю памятник:');r.rows.forEach(x=>a.push(x[0]+': '+x[1]));if(!r.known)a.push('Цену камня прошу назвать');else if(r.rows.length>1)a.push('Вместе: '+r.text);if(dop)a.push(dop)}else a.push(T[kind]);
+ if(kind==='calc'){a.push('Считаю памятник:');r.rows.forEach(x=>a.push(x[0]+': '+x[1]));if(r.rows.length>(r.known?1:2))a.push('Вместе: '+r.text);if(!r.known)a.push('Цену камня прошу назвать')}else a.push(T[kind]);
  if(who)a.push('Меня зовут '+who);if(tel)a.push('Телефон: '+tel);return plain(a.join('\n'))};
 const show=()=>{$('#msg').textContent=text()};f.addEventListener('input',show);f.addEventListener('submit',e=>e.preventDefault());
 
@@ -115,7 +117,7 @@ function otpravka({ kuda, tekst, kanaly, poryadok = ['max', 'vk', 'tg', 'wa'], s
 }
 
 const o=otpravka({kuda:'#otpr',tekst:text,poryadok:['vk','max','tg'],kanaly:{vk:D.vk,max:D.max,tg:D.tg,tel:D.phone}});
-const zayavka=(k,d='')=>{kind=k;dop=d;show();o.obnovit();const t=$('#otpr [data-kanal=tel]');if(t)t.textContent='Позвонить '+D.phoneText;open(ask)};
+const zayavka=k=>{kind=k;show();o.obnovit();const t=$('#otpr [data-kanal=tel]');if(t)t.textContent='Позвонить '+D.phoneText;open(ask)};
 $$('[data-order]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if($('#menu').open)$('#menu').close();zayavka(a.dataset.order)}));
 /* строка снизу на телефоне: что читают или что выбрали, и кнопка */
 
@@ -193,5 +195,5 @@ function stroka({ knopka = 'Записаться', kuda = '#zayavka', nazhal = n
   };
 }
 
-let svoy=false;const s=stroka({knopka:'Написать',kuda:D.vk,nazhal:()=>{const y=innerHeight*.45,r=$$('[data-zapis]').find(x=>{const b=x.getBoundingClientRect();return b.top<=y&&b.bottom>y}),v=r?r.dataset.vid:'far';svoy?zayavka('calc',v==='calc'||v==='far'?'':T[v]):zayavka(v)}});vybral=()=>{svoy=true;const r=calc(D,st);s.vybrat({nazvanie:r.rows[0][0],cena:r.text})};
+let svoy=false;const s=stroka({knopka:'Написать',kuda:D.vk,nazhal:()=>{const y=innerHeight*.45,r=$$('[data-zapis]').find(x=>{const b=x.getBoundingClientRect();return b.top<=y&&b.bottom>y}),v=r?r.dataset.vid:'far';zayavka(svoy?'calc':v)}});vybral=()=>{svoy=true;const r=calc(D,st);s.vybrat({nazvanie:r.rows[0][0],cena:r.text})};
 draw()})();
